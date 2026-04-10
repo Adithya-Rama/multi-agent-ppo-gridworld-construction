@@ -1,0 +1,58 @@
+# ═══════════════════════════════════════════════════════════════
+# Config: Role-Conditioned Reward
+# Reward structure: spatial role assignment.
+#   Agent 0 → rewarded for building in LEFT  half (cols <  grid//2)
+#   Agent 1 → rewarded for building in RIGHT half (cols >= grid//2)
+#   Building in the wrong region incurs wrong_region_penalty.
+# ═══════════════════════════════════════════════════════════════
+
+experiment:
+  name:          marl_role
+  reward_type:   role
+  seed:          42
+  log_interval:  10
+  eval_interval: 50
+  save_interval: 100
+  total_updates: 1000
+
+env:
+  grid_size:      16
+  max_steps:      500
+  target_pattern: cross
+
+reward:
+  step_penalty:         -0.01
+  completion_bonus:      10.0
+  correct_reward:         1.0
+  wrong_penalty:         -0.5
+  wrong_region_penalty:  -0.3  # penalty for placing outside assigned region
+
+policy:
+  hidden_dim: 256
+
+training:
+  lr:            3.0e-4
+  gamma:         0.99
+  gae_lambda:    0.95
+  clip_eps:      0.2
+  value_coef:    0.5
+  entropy_coef:  0.015         # slightly higher entropy for role discovery
+  max_grad_norm: 0.5
+  n_epochs:      4
+  batch_size:    64
+  buffer_size:   2048
+
+logging:
+  use_tensorboard: true
+  log_dir:         results
+  save_plots:      true
+
+checkpoint:
+  checkpoint_dir:     checkpoints
+  save_every_updates: 100
+  use_drive:          false
+  drive_path:         /content/drive/MyDrive/marl_checkpoints
+
+evaluation:
+  n_eval_episodes: 20
+  deterministic:   false
