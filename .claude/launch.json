@@ -1,0 +1,41 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "TensorBoard",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "tensorboard", "--logdir", "results", "--port", "6006", "--bind_all"],
+      "port": 6006
+    },
+    {
+      "name": "Train (shared reward)",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["experiments/train.py", "--config", "configs/shared.yaml"],
+      "port": null
+    },
+    {
+      "name": "Train (difference reward)",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["experiments/train.py", "--config", "configs/difference.yaml"],
+      "port": null
+    },
+    {
+      "name": "Train (role reward)",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["experiments/train.py", "--config", "configs/role.yaml"],
+      "port": null
+    },
+    {
+      "name": "Full ablation sweep",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["experiments/ablations.py", "--total_updates", "1000"],
+      "port": null
+    },
+    {
+      "name": "Evaluate checkpoint",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["experiments/evaluate.py", "--checkpoint", "checkpoints/shared_seed42_grid16/latest", "--n_episodes", "50"],
+      "port": null
+    }
+  ]
+}

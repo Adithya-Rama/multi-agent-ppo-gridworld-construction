@@ -1,9 +1,10 @@
 # ═══════════════════════════════════════════════════════════════
-# Config: Difference Reward
-# Reward structure: marginal contribution approximation per agent.
-#   +correct_reward  if THIS agent placed a correct block
-#   +progress_bonus  proportional to global completion progress
-#   +step_penalty    every timestep
+# Config: Difference Reward  (v2 — fixed policy collapse)
+#
+# Per-agent marginal contribution reward.
+# wrong_penalty set to 0 for same reason as shared config.
+# progress_bonus raised to 0.5 so that each correct placement
+# produces a meaningful gradient even early in training.
 # ═══════════════════════════════════════════════════════════════
 
 experiment:
@@ -17,15 +18,16 @@ experiment:
 
 env:
   grid_size:      16
-  max_steps:      500
+  max_steps:      200
   target_pattern: cross
 
 reward:
-  step_penalty:    -0.01
+  step_penalty:    -0.005
   completion_bonus: 10.0
   correct_reward:    1.0
-  wrong_penalty:    -0.5
-  progress_bonus:    0.2    # extra reward for moves that reduce remaining cells
+  wrong_penalty:     0.0       # 0 — never penalise exploration-phase placements
+  progress_bonus:    0.5       # was 0.2 — stronger credit for completion progress
+  proximity_scale:   0.03      # individual guidance per agent
 
 policy:
   hidden_dim: 256
@@ -36,7 +38,7 @@ training:
   gae_lambda:    0.95
   clip_eps:      0.2
   value_coef:    0.5
-  entropy_coef:  0.01
+  entropy_coef:  0.05
   max_grad_norm: 0.5
   n_epochs:      4
   batch_size:    64

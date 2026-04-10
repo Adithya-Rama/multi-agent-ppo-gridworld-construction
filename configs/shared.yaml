@@ -1,6 +1,11 @@
 # ═══════════════════════════════════════════════════════════════
-# Config: Shared Global Reward
-# Reward structure: both agents receive the same global reward.
+# Config: Shared Global Reward  (v2 — fixed policy collapse)
+#
+# Root-cause fix: wrong_penalty removed (was -0.5, caused agents
+# to never place blocks since E[random_placement] < 0 on sparse grid).
+# Dense proximity shaping added so agents receive gradient before
+# any placement occurs.  Entropy coefficient raised to prevent
+# premature collapse.  max_steps halved for faster episode turnover.
 # ═══════════════════════════════════════════════════════════════
 
 experiment:
@@ -14,14 +19,15 @@ experiment:
 
 env:
   grid_size:      16
-  max_steps:      500
-  target_pattern: cross        # cross | rect | diagonal | checkerboard
+  max_steps:      200          # was 500 — shorter episodes = faster learning signal
+  target_pattern: cross
 
 reward:
-  step_penalty:    -0.01
+  step_penalty:    -0.005      # was -0.01 — softer to not overwhelm shaping
   completion_bonus: 10.0
   correct_reward:    1.0
-  wrong_penalty:    -0.5
+  wrong_penalty:     0.0       # KEY FIX: 0 not -0.5 — see rewards.py docstring
+  proximity_scale:   0.03      # dense guidance toward nearest unbuilt target cell
 
 policy:
   hidden_dim: 256
@@ -32,7 +38,7 @@ training:
   gae_lambda:    0.95
   clip_eps:      0.2
   value_coef:    0.5
-  entropy_coef:  0.01
+  entropy_coef:  0.05          # was 0.01 — higher to prevent entropy collapse
   max_grad_norm: 0.5
   n_epochs:      4
   batch_size:    64
